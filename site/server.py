@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Server for the Tric Labs Videos TV app.
 
-It serves the page and builds /videos.json from the public feed of each
-YouTube channel in canais.json. The list stays in memory for 30 minutes.
+It serves the page and builds /videos.json from the YouTube channels and
+playlists in canais.json. The list stays in memory for 30 minutes.
 """
 import html
 import json
@@ -40,6 +40,56 @@ def fetch_feed(playlist_id):
                            "published": published.group(1) if published else "",
                            "views": int(views.group(1)) if views else None})
     return videos
+
+
+def find_playlist_items(node, found):
+    """Collects the videos from the data of a playlist page."""
+    if isinstance(node, dict):
+        item = node.get("playlistVideoRenderer")
+        if item and item.get("videoId"):
+            title = item.get("title", {})
+            text = (title.get("runs") or [{}])[0].get("text") or title.get("simpleText", "")
+            found.append({"id": item["videoId"], "title": text, "published": "", "views": None})
+        # The newer page format has each video in a "lockupViewModel".
+        lockup = node.get("lockupViewModel")
+        if lockup and lockup.get("contentId") and str(lockup.get("contentType", "")).endswith("VIDEO"):
+            text = lockup.get("metadata", {}).get("lockupMetadataViewModel", {}).get("title", {}).get("content", "")
+            found.append({"id": lockup["contentId"], "title": text, "published": "", "views": None})
+        for value in node.values():
+            find_playlist_items(value, found)
+    elif isinstance(node, list):
+        for value in node:
+            find_playlist_items(value, found)
+
+
+def playlist_videos(playlist_id):
+    """Returns the videos of a playlist, in the playlist sequence.
+
+    The playlist page has up to 100 videos. The public feed has only 15
+    videos and is the fallback when the page does not have the data.
+    """
+    try:
+        request = urllib.request.Request(
+            "https://www.youtube.com/playlist?list=" + playlist_id,
+            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                                   "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+                     "Cookie": "SOCS=CAI", "Accept-Language": "pt-BR"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page = response.read().decode("utf-8", "replace")
+        data = re.search(r"var ytInitialData = (\{.*?\});</script>", page, re.S)
+        found = []
+        if data:
+            find_playlist_items(json.loads(data.group(1)), found)
+        if found:
+            return found
+        print("playlist %s: the page has no video data" % playlist_id, flush=True)
+    except Exception as error:
+        print("playlist %s: %s" % (playlist_id, error), flush=True)
+    try:
+        return fetch_feed(playlist_id)
+    except Exception as error:
+        print("playlist feed %s: %s" % (playlist_id, error), flush=True)
+        return []
 
 
 _avatars = {}
@@ -107,9 +157,12 @@ def build():
     with open(CONFIG, encoding="utf-8") as handle:
         config = json.load(handle)
     limit = int(config.get("max_per_channel", 15))
+    playlist_limit = int(config.get("max_per_playlist", 100))
     rows = []
     for channel in config.get("channels", []):
         videos = list(channel.get("videos", []))
+        if channel.get("playlist"):
+            videos += playlist_videos(channel["playlist"])[:playlist_limit]
         if channel.get("id"):
             videos += channel_videos(channel["id"])[:limit]
         if videos:

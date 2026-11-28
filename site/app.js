@@ -116,9 +116,7 @@
         card.className = 'card';
         var thumb = document.createElement('div');
         thumb.className = 'thumb';
-        var base = 'https://i.ytimg.com/vi/' + encodeURIComponent(video.id) + '/';
-        // The second image shows when the first image does not exist.
-        thumb.style.backgroundImage = 'url(' + base + 'hq720.jpg), url(' + base + 'hqdefault.jpg)';
+        thumb.setAttribute('data-id', video.id);
         var title = document.createElement('div');
         title.className = 'name';
         title.textContent = video.title || '';
@@ -143,6 +141,21 @@
     update();
   }
 
+  function loadThumb(thumb) {
+    var id = thumb.getAttribute('data-id');
+    if (!id) { return; }
+    thumb.removeAttribute('data-id');
+    var base = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/';
+    // "hqdefault" exists for all videos. "hq720" is sharper, but old videos do not have it.
+    // For a missing picture, YouTube sends a small grey image of 120 pixels. Do not use that image.
+    thumb.style.backgroundImage = 'url(' + base + 'hqdefault.jpg)';
+    var sharp = new Image();
+    sharp.onload = function () {
+      if (sharp.naturalWidth > 200) { thumb.style.backgroundImage = 'url(' + base + 'hq720.jpg)'; }
+    };
+    sharp.src = base + 'hq720.jpg';
+  }
+
   function update() {
     if (!rows.length) { return; }
     var rowEls = rowsEl.children;
@@ -153,6 +166,8 @@
       for (var c = 0; c < cards.length; c++) {
         cards[c].className = (zone === 'grid' && r === row && c === cols[r]) ? 'card focus' : 'card';
       }
+      // Load the pictures only for the cards near the focus. A playlist can have 100 videos.
+      for (var n = Math.max(0, cols[r] - 2); n < cards.length && n <= cols[r] + 7; n++) { loadThumb(cards[n].firstChild); }
       // Keep the focused card on the screen. The card before it stays partly visible.
       var focused = cards[cols[r]];
       var shift = 0;
