@@ -30,6 +30,14 @@
   var captionsOn = false; // the subtitles are off until the user turns them on in the pause menu
   try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
+  // The screen for parents opens with this number of presses of the up key on the first row.
+  var PARENT_PRESSES = 7;
+  // The Google login page for YouTube. After the login, Google goes to a page with only one video.
+  var LOGIN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=pt-BR&continue=' +
+    encodeURIComponent('https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=pt&next=' +
+      encodeURIComponent('/embed/aqz-KE-bpKQ'));
+  var upPresses = 0;
+  var parentIndex = 0;
 
   var rowsEl = document.getElementById('rows');
   var sideEl = document.getElementById('side-list');
@@ -418,6 +426,43 @@
     if (pending && isOpen()) { createPlayer(pending.id); pending = null; }
   };
 
+  // ---- Screen for parents ----
+  var parentEl = document.getElementById('parent');
+  var parentButtons = parentEl.querySelectorAll('.btn');
+
+  function parentOpen() { return parentEl.className === 'on'; }
+
+  function paintParent() {
+    for (var i = 0; i < parentButtons.length; i++) {
+      parentButtons[i].className = i === parentIndex ? 'btn focus' : 'btn';
+    }
+  }
+
+  function setParent(open) {
+    parentEl.className = open ? 'on' : '';
+    parentIndex = 1; // the focus starts on "Fechar"
+    upPresses = 0;
+    if (open) { paintParent(); }
+  }
+
+  function runParent(action) {
+    if (action === 'login') { window.location.href = LOGIN_URL; return; }
+    setParent(false);
+  }
+
+  function onParentKey(k) {
+    if (k === KEY.LEFT) { parentIndex = Math.max(0, parentIndex - 1); paintParent(); }
+    else if (k === KEY.RIGHT) { parentIndex = Math.min(parentButtons.length - 1, parentIndex + 1); paintParent(); }
+    else if (k === KEY.ENTER) { runParent(parentButtons[parentIndex].getAttribute('data-action')); }
+    else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) { setParent(false); }
+  }
+
+  for (var pb = 0; pb < parentButtons.length; pb++) {
+    parentButtons[pb].onclick = (function (i) {
+      return function () { runParent(parentButtons[i].getAttribute('data-action')); };
+    })(pb);
+  }
+
   // ---- Remote control ----
   function onPlayerKey(k) {
     if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE || k === KEY.STOP) {
@@ -447,6 +492,10 @@
     var k = e.keyCode;
     debug('tecla ' + k);
     if (isOpen()) { onPlayerKey(k); e.preventDefault(); return; }
+    if (parentOpen()) { onParentKey(k); e.preventDefault(); return; }
+    // Seven presses of the up key on the first row open the screen for parents.
+    upPresses = (k === KEY.UP && row === 0) ? upPresses + 1 : 0;
+    if (upPresses >= PARENT_PRESSES) { setParent(true); e.preventDefault(); return; }
     if (k === KEY.LEFT) { move(0, -1); }
     else if (k === KEY.RIGHT) { move(0, 1); }
     else if (k === KEY.UP) { move(-1, 0); }

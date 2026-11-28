@@ -45,6 +45,15 @@ Os controles têm duas partes. A barra mostra o tempo atual e o tempo total, e a
 Abaixo da barra ficam quatro botões: Continuar, Do começo, Legenda e Tela inicial. A seta para baixo leva o foco aos botões.
 As legendas ficam desligadas até alguém ligar pelo botão. A TV guarda essa escolha.
 
+## Anúncios e YouTube Premium
+
+O app não remove os anúncios do YouTube. Uma conta YouTube Premium não vê anúncios, se o player reconhecer o login.
+
+O app tem uma tela para os pais com um botão de login. Para abrir a tela, aperte a seta para cima 7 vezes, com o foco na primeira fileira.
+O botão **Entrar no YouTube** abre a página de login do Google dentro do app. Depois do login, feche o app e abra de novo.
+
+O Google pode recusar o login em um navegador embutido, como o do app da TV. Neste caso, os anúncios continuam.
+
 ## Rodar no computador
 
 ```bash

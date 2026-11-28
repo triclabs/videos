@@ -109,6 +109,16 @@ html, body {
 .btn .ico { margin-right: .7vw; }
 .btn.focus { background: #f1f1f1; color: #0f0f0f; transform: scale(1.08); }
 
+/* ---- Screen for parents ---- */
+#parent { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 18; display: none;
+  background: rgba(0, 0, 0, .88); }
+#parent.on { display: block; }
+#parent-box { position: absolute; top: 24vh; left: 22vw; right: 22vw; padding: 5vh 3.5vw 5.5vh;
+  border-radius: 2.4vh; background: #1c1c1c; }
+#parent-title { font-size: 4vh; font-weight: 700; margin-bottom: 2.4vh; }
+#parent-text { font-size: 2.6vh; line-height: 1.5; color: #ccc; margin-bottom: 4.5vh; }
+#parent-buttons { white-space: nowrap; }
+
 /* ---- Messages ---- */
 #msg { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; z-index: 20;
   font-size: 2.8vh; color: #fff; display: none; text-shadow: 0 .2vh .8vh #000; }
