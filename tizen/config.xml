@@ -4,11 +4,16 @@
   Change that address when the page moves to a permanent host.
 -->
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://triclabs.github.io/videos" version="1.0.0" viewmodes="maximized">
+        id="https://triclabs.github.io/videos" version="1.0.1" viewmodes="maximized">
   <tizen:application id="TricLabsTv.Videos" package="TricLabsTv" required_version="5.0"/>
   <content src="https://triclabs.github.io/videos/index.html"/>
   <access origin="*" subdomains="true"/>
-  <tizen:allow-navigation>triclabs.github.io *.youtube.com *.youtube-nocookie.com *.ytimg.com *.googlevideo.com</tizen:allow-navigation>
+  <!--
+    The YouTube player loads advertisements from many addresses. When an address is not in
+    this list, the TV opens it in the TV browser and the app goes to the background.
+    The "*" keeps all addresses inside the player frame.
+  -->
+  <tizen:allow-navigation>*</tizen:allow-navigation>
   <!-- Without this policy, the TV blocks the YouTube player script and the web font. -->
   <tizen:content-security-policy>default-src *; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' https://fonts.googleapis.com; object-src 'none'</tizen:content-security-policy>
   <feature name="http://tizen.org/feature/screen.size.all"/>
