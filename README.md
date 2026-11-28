@@ -53,22 +53,129 @@ python3 site/server.py 8765
 
 Abra `http://localhost:8765`. Com `?debug` no endereço, a página mostra o diagnóstico na tela.
 
-## Instalar na TV Samsung
+## Usar na TV
 
-1. Ative o modo desenvolvedor na TV e informe o IP do computador.
-2. Instale o Tizen Studio e crie um perfil de certificado.
-3. Gere o pacote e instale:
+Existem duas formas. Comece pela primeira.
+
+### Forma 1: pelo navegador da TV
+
+Esta forma funciona em qualquer TV com navegador. Ela não exige um computador.
+
+1. Abra o navegador da TV. Na Samsung, o nome do app é **Internet**.
+2. Digite o endereço `triclabs.github.io/videos`.
+3. Salve a página nos favoritos.
+
+A página não vira um ícone na tela inicial da TV. Para ter o ícone e a tela cheia, use a forma 2.
+
+### Forma 2: instalar o app em uma TV Samsung
+
+Esta forma serve para TVs Samsung com Tizen. Você precisa de um computador na mesma rede da TV.
+Os comandos abaixo são para macOS e Linux. No Windows, os caminhos das ferramentas são diferentes.
+
+O teste desta instalação ocorreu em uma TV de 2019 (Tizen 5.0), com um Mac.
+Uma TV mais nova pode exigir um certificado da Samsung. Veja a seção de problemas.
+
+#### Passo 1: ative o modo desenvolvedor na TV
+
+1. Descubra o IP do computador. No macOS, o comando é `ipconfig getifaddr en0`.
+2. Na TV, abra a tela **Apps**.
+3. Digite `12345` no controle. Em um controle sem números, aperte o botão **123** e escolha os números na tela.
+4. Mude **Developer mode** para **On**.
+5. No campo **Host PC IP**, informe o IP do computador.
+6. Escolha **OK**.
+7. Reinicie a TV: segure o botão de ligar até o logo da Samsung aparecer.
+
+Se a TV pedir um PIN, o PIN padrão é `0000`.
+
+#### Passo 2: instale o Tizen Studio no computador
+
+1. Abra https://download.tizen.org/sdk/Installer/tizen-studio_6.1/
+2. Baixe o arquivo `web-cli` do seu sistema. O arquivo tem cerca de 280 MB.
+3. Execute o instalador. Ele pede o aceite da licença do Tizen Studio.
 
 ```bash
-tizen package -t wgt -s PERFIL -- tizen
-sdb connect IP_DA_TV:26101
-tizen install -n ARQUIVO.wgt -s IP_DA_TV:26101 -- tizen
+chmod +x web-cli_Tizen_Studio_6.1_macos-64.bin
 ```
 
-O nome do arquivo `.wgt` não pode ter espaços. Renomeie o arquivo antes da instalação.
+```bash
+./web-cli_Tizen_Studio_6.1_macos-64.bin --accept-license ~/tizen-studio
+```
+
+Depois da instalação, as duas ferramentas ficam nestes caminhos:
+
+- `~/tizen-studio/tools/sdb`
+- `~/tizen-studio/tools/ide/bin/tizen`
+
+#### Passo 3: crie um certificado
+
+O certificado assina o pacote do app. Troque `SENHA` por uma senha sua.
+
+```bash
+~/tizen-studio/tools/ide/bin/tizen certificate -a TricLabs -p SENHA -c BR -n "Tric Labs Videos" -f triclabs
+```
+
+```bash
+~/tizen-studio/tools/ide/bin/tizen security-profiles add -n TricLabs -a ~/tizen-studio-data/keystore/author/triclabs.p12 -p SENHA
+```
+
+#### Passo 4: gere o pacote
+
+Baixe este repositório e entre na pasta dele. Depois gere o pacote:
+
+```bash
+~/tizen-studio/tools/ide/bin/tizen package -t wgt -s TricLabs -- tizen
+```
+
+O comando cria o arquivo `tizen/Tric Labs Videos.wgt`. A instalação falha com espaços no nome do arquivo. Mude o nome:
+
+```bash
+mv "tizen/Tric Labs Videos.wgt" tizen/TricLabsVideos.wgt
+```
+
+#### Passo 5: instale na TV
+
+Troque `IP_DA_TV` pelo IP da TV. A TV mostra o IP em **Configurações > Geral > Rede > Status da rede**.
+
+```bash
+~/tizen-studio/tools/sdb connect IP_DA_TV:26101
+```
+
+```bash
+~/tizen-studio/tools/ide/bin/tizen install -n TricLabsVideos.wgt -s IP_DA_TV:26101 -- tizen
+```
+
+```bash
+~/tizen-studio/tools/ide/bin/tizen run -p TricLabsTv.Videos -s IP_DA_TV:26101
+```
+
+O app abre na TV e o ícone **Tric Labs Videos** aparece na tela Apps.
+
+Depois da instalação, a TV não precisa mais do computador. O app abre o site direto da internet,
+e as mudanças do site chegam à TV sem uma instalação nova.
+
+#### Problemas comuns
+
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `failed to connect` no `sdb connect` | O IP do computador não está salvo na TV, ou a TV não reiniciou | Repita o passo 1 e reinicie a TV |
+| `sdb` conectava e parou | A ferramenta perdeu a conexão | Execute `sdb kill-server` e conecte de novo |
+| `Failed to install` sem explicação | O nome do arquivo `.wgt` tem espaços ou acentos | Mude o nome do arquivo |
+| `Failed to install` com erro de certificado | A TV exige um certificado da Samsung | Instale o Tizen Studio completo e crie o certificado com a sua conta Samsung, no Certificate Manager |
+| O app mostra uma tela preta | A TV está sem internet | Confira a rede da TV |
+| A TV abre o navegador durante um vídeo | O pacote é de uma versão antiga | Gere o pacote de novo com este repositório e reinstale |
+| O app sumiu da TV | Uma atualização do sistema da TV removeu o app | Repita o passo 5 |
+| Uma mudança do site não aparece | A TV guarda os arquivos por até 10 minutos | Espere e abra o app de novo |
+
+Para remover o app, abra **Apps > Configurações** na TV, escolha o app e selecione **Excluir**.
+
+#### Outras marcas
+
+O pacote da pasta `tizen` só serve para TVs Samsung. Em uma TV de outra marca, use a forma 1.
 
 ## Limites conhecidos
 
 - O app da TV bloqueia scripts e estilos escritos dentro do HTML. Todo o código fica em `app.js` e `app.css`.
 - O `config.xml` define a política de segurança que libera o player do YouTube.
 - O GitHub desliga as tarefas agendadas depois de 60 dias sem atividade no repositório.
+- O app não remove os anúncios do YouTube.
+- O app instalado em modo desenvolvedor pode sumir depois de uma atualização do sistema da TV.
