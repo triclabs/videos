@@ -20,6 +20,7 @@
   var currentChannel = '';
   var menuOpen = false;
   var menuIndex = 0;
+  var menuZone = 'bar';   // 'bar' or 'buttons': the part of the controls with the focus
   var guardTimer = null;
   var barTimer = null;
   var barHideTimer = null;
@@ -204,7 +205,7 @@
   }
 
   // ---- Player ----
-  function isOpen() { return stage.className === 'on'; }
+  function isOpen() { return stage.className.indexOf('on') === 0; }
 
   function openVideo() {
     current = rows[row].videos[cols[row]];
@@ -324,7 +325,8 @@
     seekTime = stamp;
     call('seekTo', target, true);
     flash('seek', (direction > 0 ? '+' : '−') + step + ' s', 900);
-    showBar(3500);
+    // With the controls open, the bar stays on the screen.
+    showBar(menuOpen ? 0 : 3500);
   }
 
   // ---- Progress bar ----
@@ -367,10 +369,12 @@
     var wasOpen = menuOpen;
     menuOpen = open;
     menu.className = open ? 'on' : '';
+    stage.className = !isOpen() ? '' : (open ? 'on controls' : 'on');
     // The bar stays on the screen while the menu is open.
     if (open) { showBar(0); } else if (wasOpen) { showBar(2500); }
     if (open) {
       menuIndex = 0;
+      menuZone = 'bar';
       document.getElementById('menu-title').textContent = current ? current.title : '';
       document.getElementById('menu-channel').textContent = currentChannel;
       document.getElementById('tip').className = '';
@@ -380,7 +384,14 @@
   }
 
   function paintMenu() {
-    for (var i = 0; i < buttons.length; i++) { buttons[i].className = i === menuIndex ? 'btn focus' : 'btn'; }
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].className = (menuZone === 'buttons' && i === menuIndex) ? 'btn focus' : 'btn';
+    }
+    var bar = document.getElementById('bar');
+    bar.className = bar.className.indexOf('on') === -1 ? '' : (menuOpen && menuZone === 'bar' ? 'on focus' : 'on');
+    document.getElementById('menu-hint').textContent = menuZone === 'bar'
+      ? '◀ ▶ move o vídeo  ·  OK continua  ·  ▼ mais opções'
+      : '▲ volta para a barra';
   }
 
   function pauseWithMenu() { call('pauseVideo'); setMenu(true); }
@@ -396,7 +407,7 @@
 
   for (var b = 0; b < buttons.length; b++) {
     buttons[b].onclick = (function (i) {
-      return function (e) { menuIndex = i; paintMenu(); runAction(buttons[i].getAttribute('data-action')); e.stopPropagation(); };
+      return function (e) { menuIndex = i; menuZone = 'buttons'; paintMenu(); runAction(buttons[i].getAttribute('data-action')); e.stopPropagation(); };
     })(b);
   }
   document.getElementById('shield').onclick = function () { if (!menuOpen) { pauseWithMenu(); } };
@@ -412,11 +423,19 @@
     if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE || k === KEY.STOP) {
       // In the menu, Back goes to the home screen too. One key always leaves the video.
       closeVideo();
+    } else if (menuOpen && (k === KEY.PLAY || k === KEY.PLAY_PAUSE)) {
+      runAction('resume');
+    } else if (menuOpen && menuZone === 'bar') {
+      // On the bar, left and right move the video. The video stays paused.
+      if (k === KEY.LEFT) { seek(-1); paintMenu(); }
+      else if (k === KEY.RIGHT) { seek(1); paintMenu(); }
+      else if (k === KEY.DOWN) { menuZone = 'buttons'; paintMenu(); }
+      else if (k === KEY.ENTER) { runAction('resume'); }
     } else if (menuOpen) {
       if (k === KEY.LEFT) { menuIndex = Math.max(0, menuIndex - 1); paintMenu(); }
       else if (k === KEY.RIGHT) { menuIndex = Math.min(buttons.length - 1, menuIndex + 1); paintMenu(); }
+      else if (k === KEY.UP) { menuZone = 'bar'; paintMenu(); }
       else if (k === KEY.ENTER) { runAction(buttons[menuIndex].getAttribute('data-action')); }
-      else if (k === KEY.PLAY || k === KEY.PLAY_PAUSE) { runAction('resume'); }
     } else {
       if (k === KEY.ENTER || k === KEY.PLAY_PAUSE || k === KEY.PAUSE || k === KEY.DOWN || k === KEY.UP) { pauseWithMenu(); }
       else if (k === KEY.RIGHT) { seek(1); }

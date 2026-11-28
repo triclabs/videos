@@ -36,14 +36,14 @@ Depois do envio para a branch `main`, o site novo fica pronto em poucos minutos.
 | Tecla | Na tela inicial | Durante o vídeo |
 |---|---|---|
 | Setas | Movem o foco | Esquerda e direita voltam e avançam o vídeo |
-| OK | Abre o vídeo | Pausa e mostra o menu |
+| OK | Abre o vídeo | Pausa e mostra os controles |
 | Voltar | Sem efeito | Fecha o vídeo |
 
 Cada toque em esquerda ou direita move o vídeo 10 segundos. Toques rápidos em sequência movem 30 e depois 60 segundos.
-Uma barra mostra o tempo atual e o tempo total durante o avanço e no menu de pausa.
 
-O menu de pausa tem quatro opções: Continuar, Do começo, Legenda e Tela inicial.
-As legendas ficam desligadas até alguém ligar pelo menu. A TV guarda essa escolha.
+Os controles têm duas partes. A barra mostra o tempo atual e o tempo total, e as setas esquerda e direita movem o vídeo nela.
+Abaixo da barra ficam quatro botões: Continuar, Do começo, Legenda e Tela inicial. A seta para baixo leva o foco aos botões.
+As legendas ficam desligadas até alguém ligar pelo botão. A TV guarda essa escolha.
 
 ## Rodar no computador
 
