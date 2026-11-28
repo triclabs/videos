@@ -71,6 +71,10 @@ html, body {
 #menu { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 13; display: none;
   background: linear-gradient(rgba(15, 15, 15, .5), rgba(15, 15, 15, .94)); }
 #menu.on { display: block; }
+#menu-brand { position: absolute; top: 5vh; left: 6vw; display: flex; align-items: center; }
+#menu-brand img { height: 6.4vh; width: 6.4vh; margin-right: 1vw; }
+#menu-brand .b1 { font-size: 3.2vh; font-weight: 700; text-shadow: 0 .2vh 1vh #000; }
+#menu-brand .b2 { font-size: 3.2vh; font-weight: 500; margin-left: .5vw; color: hsl(258, 90%, 78%); text-shadow: 0 .2vh 1vh #000; }
 #menu-channel { position: absolute; left: 6vw; right: 6vw; bottom: 44vh; font-size: 2.6vh; color: #ddd; font-weight: 500;
   text-shadow: 0 .2vh 1vh #000; }
 #menu-title { position: absolute; left: 6vw; right: 6vw; bottom: 30vh; height: 12vh; font-size: 4.4vh; font-weight: 700;

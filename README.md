@@ -39,6 +39,9 @@ Depois do envio para a branch `main`, o site novo fica pronto em poucos minutos.
 | OK | Abre o vídeo | Pausa e mostra o menu |
 | Voltar | Sem efeito | Fecha o vídeo |
 
+O menu de pausa tem quatro opções: Continuar, Do começo, Legenda e Tela inicial.
+As legendas ficam desligadas até alguém ligar pelo menu. A TV guarda essa escolha.
+
 ## Rodar no computador
 
 ```bash

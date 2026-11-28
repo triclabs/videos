@@ -19,6 +19,8 @@
   var menuOpen = false;
   var menuIndex = 0;
   var guardTimer = null;
+  var captionsOn = false; // the subtitles are off until the user turns them on in the pause menu
+  try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
 
   var rowsEl = document.getElementById('rows');
@@ -212,15 +214,18 @@
     player = new YT.Player('player', {
       width: '100%', height: '100%', videoId: id,
       playerVars: { autoplay: 1, controls: 0, rel: 0, fs: 0, disablekb: 1,
-                    iv_load_policy: 3, modestbranding: 1, playsinline: 1, hl: 'pt-BR' },
+                    iv_load_policy: 3, modestbranding: 1, playsinline: 1, hl: 'pt-BR', cc_load_policy: 0 },
       events: {
         onReady: function (e) {
+          applyCaptions();
           e.target.playVideo();
           keepFocus();
           flash('tip', null, 6000);
         },
+        onApiChange: applyCaptions,
         onStateChange: function (e) {
           debug('estado ' + e.data);
+          if (e.data === YT.PlayerState.PLAYING) { applyCaptions(); }
           // At the end, go back to the home screen. Then YouTube cannot show other videos.
           if (e.data === YT.PlayerState.ENDED) { closeVideo(); }
         },
@@ -234,6 +239,29 @@
     // The YouTube frame must not hold the keyboard focus. If it does, the remote control keys do not reach this page.
     clearInterval(guardTimer);
     guardTimer = setInterval(keepFocus, 400);
+  }
+
+  // YouTube can turn the subtitles on by itself. This function applies the choice of the user.
+  // The subtitle module has the name "captions" in the current player and "cc" in the old player.
+  function applyCaptions() {
+    if (captionsOn) {
+      call('loadModule', 'captions');
+      call('setOption', 'captions', 'track', { languageCode: 'pt' });
+    } else {
+      call('unloadModule', 'captions');
+      call('unloadModule', 'cc');
+    }
+  }
+
+  function paintCaptions() {
+    document.getElementById('captions-label').textContent = 'Legenda: ' + (captionsOn ? 'ligada' : 'desligada');
+  }
+
+  function toggleCaptions() {
+    captionsOn = !captionsOn;
+    try { window.localStorage.setItem('captions', captionsOn ? 'on' : 'off'); } catch (err) {}
+    paintCaptions();
+    applyCaptions();
   }
 
   function keepFocus() {
@@ -266,9 +294,9 @@
     window.focus();
   }
 
-  function call(name, arg1, arg2) {
+  function call(name, arg1, arg2, arg3) {
     if (!player || typeof player[name] !== 'function') { return undefined; }
-    try { return player[name](arg1, arg2); } catch (err) { debug(name + ': ' + err); return undefined; }
+    try { return player[name](arg1, arg2, arg3); } catch (err) { debug(name + ': ' + err); return undefined; }
   }
 
   function seek(delta) {
@@ -287,6 +315,7 @@
       document.getElementById('menu-title').textContent = current ? current.title : '';
       document.getElementById('menu-channel').textContent = currentChannel;
       document.getElementById('tip').className = '';
+      paintCaptions();
       paintMenu();
     }
   }
@@ -299,6 +328,8 @@
 
   function runAction(action) {
     if (action === 'home') { closeVideo(); return; }
+    // The subtitle button changes the setting and keeps the menu open.
+    if (action === 'captions') { toggleCaptions(); return; }
     if (action === 'restart') { call('seekTo', 0, true); }
     setMenu(false);
     call('playVideo');
