@@ -13,6 +13,8 @@ Site: https://triclabs.github.io/videos/
 - `.github/workflows/pages.yml` executa o `build.py` duas vezes por hora e publica o site no GitHub Pages.
 - `tizen/` tem o pacote da TV. O pacote é uma casca pequena que abre o site.
 
+O app procura uma versão nova e uma lista nova a cada 10 minutos, na tela inicial. Ele não interrompe um vídeo.
+
 A lista de vídeos atualiza sozinha. A fonte pública do YouTube entrega os 15 vídeos longos mais recentes de cada canal.
 
 ## Adicionar ou remover um canal
@@ -175,7 +177,7 @@ e as mudanças do site chegam à TV sem uma instalação nova.
 | O app mostra uma tela preta | A TV está sem internet | Confira a rede da TV |
 | A TV abre o navegador durante um vídeo | O pacote é de uma versão antiga | Gere o pacote de novo com este repositório e reinstale |
 | O app sumiu da TV | Uma atualização do sistema da TV removeu o app | Repita o passo 5 |
-| Uma mudança do site não aparece | A TV guarda os arquivos por até 10 minutos | Espere e abra o app de novo |
+| Uma mudança do site não aparece | O app procura uma versão nova a cada 10 minutos | Espere na tela inicial, ou feche o app e abra de novo |
 
 Para remover o app, abra **Apps > Configurações** na TV, escolha o app e selecione **Excluir**.
 

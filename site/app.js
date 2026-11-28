@@ -30,6 +30,7 @@
   var captionsOn = false; // the subtitles are off until the user turns them on in the pause menu
   try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
+  var listTime = 0;       // when the video list loaded
   // The screen for parents opens with this number of presses of the up key on the first row.
   var PARENT_PRESSES = 7;
   // The Google login page for YouTube. After the login, Google goes to a page with only one video.
@@ -315,6 +316,7 @@
     div.id = 'player';
     stage.insertBefore(div, stage.firstChild);
     window.focus();
+    setTimeout(refresh, 1500);
   }
 
   function call(name, arg1, arg2, arg3) {
@@ -518,15 +520,28 @@
   } catch (err) { debug('teclas de mídia: ' + err); }
 
   // ---- Load the list ----
-  function load() {
+  function load(keepFocusPosition) {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', 'videos.json?t=' + new Date().getTime());
     xhr.onload = function () {
       try {
         var data = JSON.parse(xhr.responseText);
+        var oldRow = row;
+        var oldCols = cols;
+        var oldZone = zone;
         rows = data.rows || [];
+        listTime = new Date().getTime();
         if (data.title) { document.title = data.title; }
         render();
+        // After a refresh, put the focus back where it was.
+        if (keepFocusPosition && rows.length) {
+          row = Math.min(oldRow, rows.length - 1);
+          for (var r = 0; r < rows.length; r++) {
+            cols[r] = Math.min(oldCols[r] || 0, rows[r].videos.length - 1);
+          }
+          zone = oldZone;
+          update();
+        }
         if (!rows.length) { showMessage('A lista de vídeos está vazia.'); }
         debug('lista: ' + rows.length + ' canais');
       } catch (err) { showMessage('A lista de vídeos tem um erro.'); debug(String(err)); }
@@ -534,8 +549,38 @@
     xhr.onerror = function () { showMessage('A lista de vídeos não carregou.'); };
     xhr.send();
   }
-  load();
+  load(false);
   window.addEventListener('resize', update);
+
+  // ---- Self update ----
+  // A TV can keep the app open for days. The app looks for a new release and a new list by itself.
+  // It does this only on the home screen. It does not interrupt a video.
+  var REFRESH_MS = 10 * 60 * 1000;
+  var ownScript = document.querySelector('script[src*="app.js"]');
+  var ownVersion = ownScript && /[?&]v=([a-f0-9]+)/.exec(ownScript.src);
+  ownVersion = ownVersion ? ownVersion[1] : null; // a local server has no version
+
+  function refresh() {
+    if (isOpen() || parentOpen()) { return; }
+    var stale = new Date().getTime() - listTime > REFRESH_MS;
+    if (!ownVersion) { if (stale) { load(true); } return; }
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'index.html?t=' + new Date().getTime());
+    xhr.onload = function () {
+      if (isOpen() || parentOpen()) { return; }
+      var found = /app\.js\?v=([a-f0-9]+)/.exec(xhr.responseText);
+      if (found && found[1] !== ownVersion) {
+        // A new release exists. Load the page again, without the old copy that the TV keeps.
+        window.location.replace('index.html?t=' + new Date().getTime());
+      } else if (stale) {
+        load(true);
+      }
+    };
+    xhr.send();
+  }
+
+  setInterval(refresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
 
   var tag = document.createElement('script');
   tag.src = 'https://www.youtube.com/iframe_api';
