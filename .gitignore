@@ -1,0 +1,9 @@
+_site/
+.cache-*
+__pycache__/
+*.wgt
+author-signature.xml
+signature1.xml
+.manifest.tmp
+.claude/
+.DS_Store

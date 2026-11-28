@@ -1,0 +1,10 @@
+{
+  "title": "Tric Labs Videos",
+  "max_per_channel": 15,
+  "channels": [
+    { "name": "Manual do Mundo", "id": "UCKHhA5hN2UohhFDfNXB_cvQ" },
+    { "name": "Ciência Todo Dia", "id": "UCn9Erjy00mpnWeLnRqhsA1g" },
+    { "name": "Matemática Rio", "id": "UCjIPRjJZtGhzWD2LrEKOHMA" },
+    { "name": "Raffael Chess", "id": "UCSAo4zvM1oAJ_i4C6q6ejBA" }
+  ]
+}

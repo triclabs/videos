@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This package is a small shell. The TV opens the page at the address in <content>.
+  Change that address when the page moves to a permanent host.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://triclabs.github.io/videos" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="TricLabsTv.Videos" package="TricLabsTv" required_version="5.0"/>
+  <content src="https://triclabs.github.io/videos/index.html"/>
+  <access origin="*" subdomains="true"/>
+  <tizen:allow-navigation>triclabs.github.io *.youtube.com *.youtube-nocookie.com *.ytimg.com *.googlevideo.com</tizen:allow-navigation>
+  <!-- Without this policy, the TV blocks the YouTube player script and the web font. -->
+  <tizen:content-security-policy>default-src *; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' https://fonts.googleapis.com; object-src 'none'</tizen:content-security-policy>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <icon src="icon.png"/>
+  <name>Tric Labs Videos</name>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:profile name="tv"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                 encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

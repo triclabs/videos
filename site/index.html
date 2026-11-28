@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tric Labs Videos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- The Tizen app blocks inline scripts and inline styles. Keep code in app.js and app.css. -->
+<div id="home">
+  <div id="side">
+    <div id="brand">
+      <img id="logo" src="logo.svg" alt="">
+      <div id="brand-text"><div class="b1">Tric Labs</div><div class="b2">Videos</div></div>
+    </div>
+    <div id="side-label">Canais</div>
+    <div id="side-list"></div>
+  </div>
+  <div id="viewport"><div id="rows"></div></div>
+  <div id="fade"></div>
+</div>
+
+<div id="stage">
+  <div id="player"></div>
+  <div id="shield"></div>
+  <div id="tip">OK pausa &nbsp;·&nbsp; ◀ ▶ avança e volta 10 s &nbsp;·&nbsp; Voltar fecha o vídeo</div>
+  <div id="seek"></div>
+  <div id="menu">
+    <div id="menu-channel"></div>
+    <div id="menu-title"></div>
+    <div id="menu-buttons">
+      <div class="btn" data-action="resume"><span class="ico">▶</span>Continuar</div>
+      <div class="btn" data-action="restart"><span class="ico">↺</span>Do começo</div>
+      <div class="btn" data-action="home"><span class="ico">⌂</span>Tela inicial</div>
+    </div>
+  </div>
+</div>
+
+<div id="msg"></div>
+<div id="debug"></div>
+<script src="app.js"></script>
+</body>
+</html>
