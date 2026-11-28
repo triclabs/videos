@@ -51,8 +51,8 @@ As legendas ficam desligadas até alguém ligar pelo botão. A TV guarda essa es
 
 O app não remove os anúncios do YouTube. Uma conta YouTube Premium não vê anúncios, se o player reconhecer o login.
 
-O menu lateral tem o item **Conta YouTube**, abaixo dos canais. Ele abre uma tela com os botões de login e de saída.
-A seta para cima, 7 vezes na primeira fileira, abre a mesma tela.
+A tela inicial tem o botão **Conta YouTube** no canto superior direito. A seta para cima, na primeira fileira, leva o foco ao botão.
+O botão abre uma tela com os botões de login e de saída.
 O botão **Entrar no YouTube** abre a página de login do Google dentro do app. O botão **Sair da conta** remove o login.
 Depois da entrada ou da saída, feche o app e abra de novo.
 

@@ -12,8 +12,8 @@
   var rows = [];          // [{ name, videos: [{ id, title }] }]
   var cols = [];          // the focused column of each row
   var row = 0;
-  var zone = 'grid';      // 'grid' or 'side': the part of the home screen with the focus
-  var accountFocus = false; // in the side menu, the focus is on the "Conta YouTube" item
+  var zone = 'grid';      // 'grid', 'side' or 'top': the part of the home screen with the focus.
+                          // 'top' is the account button at the top right.
   var player = null;
   var apiReady = false;
   var pending = null;     // the video to open when the YouTube API is ready
@@ -32,8 +32,6 @@
   try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
   var listTime = 0;       // when the video list loaded
-  // The screen for parents opens with this number of presses of the up key on the first row.
-  var PARENT_PRESSES = 7;
   // The Google login page for YouTube. After the login, Google goes to a page with only one video.
   var LOGIN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=pt-BR&continue=' +
     encodeURIComponent('https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=pt&next=' +
@@ -41,7 +39,6 @@
   // The Google page that removes the login from this app.
   var LOGOUT_URL = 'https://accounts.google.com/Logout?hl=pt-BR&continue=' +
     encodeURIComponent('https://www.youtube.com/embed/aqz-KE-bpKQ');
-  var upPresses = 0;
   var parentIndex = 0;
 
   var rowsEl = document.getElementById('rows');
@@ -200,21 +197,20 @@
     rowsEl.style.transform = 'translateY(' + (-(rowEls[row].offsetTop - rowEls[0].offsetTop)) + 'px)';
     var items = sideEl.children;
     for (var i = 0; i < items.length; i++) {
-      items[i].className = 'side-item' + (i === row ? (zone === 'side' && !accountFocus ? ' focus' : ' current') : '');
+      items[i].className = 'side-item' + (i === row ? (zone === 'side' ? ' focus' : ' current') : '');
     }
-    document.getElementById('side-account').className = 'side-item' + (zone === 'side' && accountFocus ? ' focus' : '');
+    document.getElementById('account').className = zone === 'top' ? 'focus' : '';
   }
 
   function move(dRow, dCol) {
     if (!rows.length) { return; }
-    // The "Conta YouTube" item is below the last channel of the side menu.
-    if (zone === 'side' && accountFocus) {
-      if (dRow < 0) { accountFocus = false; }
-      if (dCol > 0) { accountFocus = false; zone = 'grid'; }
+    // The account button is above the first row. The down key goes back to the videos.
+    if (zone === 'top') {
+      if (dRow > 0) { zone = 'grid'; }
       update();
       return;
     }
-    if (zone === 'side' && dRow > 0 && row === rows.length - 1) { accountFocus = true; update(); return; }
+    if (zone === 'grid' && dRow < 0 && row === 0) { zone = 'top'; update(); return; }
     if (dRow) { row = Math.max(0, Math.min(rows.length - 1, row + dRow)); }
     if (dCol && zone === 'side') {
       if (dCol > 0) { zone = 'grid'; }
@@ -456,7 +452,6 @@
   function setParent(open) {
     parentEl.className = open ? 'on' : '';
     parentIndex = parentButtons.length - 1; // the focus starts on "Fechar"
-    upPresses = 0;
     if (open) { paintParent(); }
   }
 
@@ -473,7 +468,7 @@
     else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) { setParent(false); }
   }
 
-  document.getElementById('side-account').onclick = function () { setParent(true); };
+  document.getElementById('account').onclick = function () { setParent(true); };
 
   for (var pb = 0; pb < parentButtons.length; pb++) {
     parentButtons[pb].onclick = (function (i) {
@@ -511,15 +506,12 @@
     debug('tecla ' + k);
     if (isOpen()) { onPlayerKey(k); e.preventDefault(); return; }
     if (parentOpen()) { onParentKey(k); e.preventDefault(); return; }
-    // Seven presses of the up key on the first row open the screen for parents.
-    upPresses = (k === KEY.UP && row === 0) ? upPresses + 1 : 0;
-    if (upPresses >= PARENT_PRESSES) { setParent(true); e.preventDefault(); return; }
     if (k === KEY.LEFT) { move(0, -1); }
     else if (k === KEY.RIGHT) { move(0, 1); }
     else if (k === KEY.UP) { move(-1, 0); }
     else if (k === KEY.DOWN) { move(1, 0); }
     else if (k === KEY.ENTER) {
-      if (zone === 'side' && accountFocus) { setParent(true); }
+      if (zone === 'top') { setParent(true); }
       else if (zone === 'side') { zone = 'grid'; update(); }
       else { openVideo(); }
     }
