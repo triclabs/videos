@@ -55,7 +55,10 @@ A tela inicial tem o botão **Conta YouTube** no canto superior direito. A seta 
 O botão abre uma tela com os botões de login e de saída.
 O botão mostra **Entrar no YouTube** sem login e **Conta conectada** com login. A verificação detecta o login do Google, e não o plano Premium.
 O botão **Entrar no YouTube** abre a página de login do Google dentro do app. O botão **Sair da conta** remove o login.
-Depois da entrada ou da saída, feche o app e abra de novo.
+Depois do login, o Google mostra uma página preta com um único vídeo. O Google não permite a volta automática para o app.
+Feche o app com o botão Voltar segurado e abra de novo.
+
+O teste em uma TV Samsung de 2019 confirmou o login dentro do app: o botão passou a mostrar **Conta conectada**.
 
 Depois do login, o histórico do YouTube da conta inclui os vídeos que o app toca.
 
