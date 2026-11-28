@@ -59,6 +59,7 @@ Depois do login, o Google mostra uma página preta com um único vídeo. O Googl
 Feche o app com o botão Voltar segurado e abra de novo.
 
 O teste em uma TV Samsung de 2019 confirmou o login dentro do app: o botão passou a mostrar **Conta conectada**.
+Depois do login com uma conta Premium, os vídeos tocaram sem anúncios nessa TV.
 
 Depois do login, o histórico do YouTube da conta inclui os vídeos que o app toca.
 
@@ -194,5 +195,5 @@ O pacote da pasta `tizen` só serve para TVs Samsung. Em uma TV de outra marca, 
 - O app da TV bloqueia scripts e estilos escritos dentro do HTML. Todo o código fica em `app.js` e `app.css`.
 - O `config.xml` define a política de segurança que libera o player do YouTube.
 - O GitHub desliga as tarefas agendadas depois de 60 dias sem atividade no repositório.
-- O app não remove os anúncios do YouTube.
+- O app não remove os anúncios do YouTube. Uma conta YouTube Premium com login no app remove os anúncios.
 - O app instalado em modo desenvolvedor pode sumir depois de uma atualização do sistema da TV.
