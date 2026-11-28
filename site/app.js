@@ -5,7 +5,9 @@
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, ESC: 27, BACKSPACE: 8,
               BACK: 10009, PLAY_PAUSE: 10252, PLAY: 415, PAUSE: 19, STOP: 413 };
   var AVATAR_COLORS = ['hsl(239,84%,67%)', 'hsl(258,64%,67%)', 'hsl(271,76%,62%)', 'hsl(292,84%,61%)'];
-  var SEEK_SECONDS = 10;
+  // Each press of left or right moves the video. Quick presses in sequence move it more.
+  var SEEK_STEPS = [10, 10, 10, 10, 30, 30, 30, 30, 60];
+  var SEEK_CHAIN_MS = 1200;
 
   var rows = [];          // [{ name, videos: [{ id, title }] }]
   var cols = [];          // the focused column of each row
@@ -19,6 +21,11 @@
   var menuOpen = false;
   var menuIndex = 0;
   var guardTimer = null;
+  var barTimer = null;
+  var barHideTimer = null;
+  var seekTarget = null;  // the time that the last seek asked for
+  var seekTime = 0;       // when the last seek occurred
+  var seekCount = 0;      // the number of quick seeks in sequence
   var captionsOn = false; // the subtitles are off until the user turns them on in the pause menu
   try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
@@ -221,6 +228,7 @@
           e.target.playVideo();
           keepFocus();
           flash('tip', null, 6000);
+          showBar(6000);
         },
         onApiChange: applyCaptions,
         onStateChange: function (e) {
@@ -277,12 +285,15 @@
   function closeVideo() {
     debug('fecha');
     clearInterval(guardTimer);
+    hideBar();
+    seekTarget = null;
     var old = player;
     player = null;
     pending = null;
     current = null;
     setMenu(false);
     stage.className = '';
+    hideBar();
     document.getElementById('tip').className = '';
     if (old && old.destroy) { try { old.destroy(); } catch (err) { debug('destroy: ' + err); } }
     // Remove what remains of the old player. Make a new element for the next video.
@@ -299,17 +310,65 @@
     try { return player[name](arg1, arg2, arg3); } catch (err) { debug(name + ': ' + err); return undefined; }
   }
 
-  function seek(delta) {
-    var now = call('getCurrentTime');
-    if (typeof now !== 'number') { return; }
-    call('seekTo', Math.max(0, now + delta), true);
-    flash('seek', (delta > 0 ? '+' : '−') + Math.abs(delta) + ' s', 900);
+  function seek(direction) {
+    var stamp = new Date().getTime();
+    var chained = seekTarget !== null && stamp - seekTime < SEEK_CHAIN_MS;
+    var from = chained ? seekTarget : call('getCurrentTime');
+    if (typeof from !== 'number') { return; }
+    seekCount = chained ? seekCount + 1 : 0;
+    var step = SEEK_STEPS[Math.min(seekCount, SEEK_STEPS.length - 1)];
+    var total = call('getDuration') || 0;
+    var target = Math.max(0, from + direction * step);
+    if (total > 0) { target = Math.min(target, total - 1); }
+    seekTarget = target;
+    seekTime = stamp;
+    call('seekTo', target, true);
+    flash('seek', (direction > 0 ? '+' : '−') + step + ' s', 900);
+    showBar(3500);
+  }
+
+  // ---- Progress bar ----
+  function clock(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor((seconds % 3600) / 60);
+    var s = seconds % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function paintBar() {
+    var total = call('getDuration') || 0;
+    var now = call('getCurrentTime') || 0;
+    // Just after a seek, the player can still report the old time. Show the requested time.
+    if (seekTarget !== null && new Date().getTime() - seekTime < SEEK_CHAIN_MS) { now = seekTarget; }
+    document.getElementById('bar-now').textContent = clock(now);
+    document.getElementById('bar-total').textContent = clock(total);
+    document.getElementById('bar-fill').style.width = (total > 0 ? Math.min(100, now / total * 100) : 0) + '%';
+  }
+
+  // Shows the bar. With "ms", the bar hides after that time. Without "ms", the bar stays.
+  function showBar(ms) {
+    paintBar();
+    document.getElementById('bar').className = 'on';
+    clearInterval(barTimer);
+    barTimer = setInterval(paintBar, 500);
+    clearTimeout(barHideTimer);
+    if (ms) { barHideTimer = setTimeout(hideBar, ms); }
+  }
+
+  function hideBar() {
+    clearInterval(barTimer);
+    clearTimeout(barHideTimer);
+    document.getElementById('bar').className = '';
   }
 
   // ---- Pause menu ----
   function setMenu(open) {
+    var wasOpen = menuOpen;
     menuOpen = open;
     menu.className = open ? 'on' : '';
+    // The bar stays on the screen while the menu is open.
+    if (open) { showBar(0); } else if (wasOpen) { showBar(2500); }
     if (open) {
       menuIndex = 0;
       document.getElementById('menu-title').textContent = current ? current.title : '';
@@ -360,8 +419,8 @@
       else if (k === KEY.PLAY || k === KEY.PLAY_PAUSE) { runAction('resume'); }
     } else {
       if (k === KEY.ENTER || k === KEY.PLAY_PAUSE || k === KEY.PAUSE || k === KEY.DOWN || k === KEY.UP) { pauseWithMenu(); }
-      else if (k === KEY.RIGHT) { seek(SEEK_SECONDS); }
-      else if (k === KEY.LEFT) { seek(-SEEK_SECONDS); }
+      else if (k === KEY.RIGHT) { seek(1); }
+      else if (k === KEY.LEFT) { seek(-1); }
     }
   }
 

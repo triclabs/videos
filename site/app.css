@@ -61,12 +61,26 @@ html, body {
 /* The shield stops a click on the links inside the YouTube player. */
 #shield { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 11; }
 
-#tip { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; z-index: 12;
+#tip { position: absolute; left: 0; right: 0; bottom: 14vh; text-align: center; z-index: 12;
   font-size: 2.4vh; color: #fff; text-shadow: 0 .2vh .8vh #000; opacity: 0; transition: opacity .4s; }
 #tip.on { opacity: 1; }
 #seek { position: absolute; top: 44vh; left: 0; right: 0; text-align: center; z-index: 12;
   font-size: 6vh; font-weight: 700; color: #fff; text-shadow: 0 .3vh 1.2vh #000; opacity: 0; transition: opacity .25s; }
 #seek.on { opacity: 1; }
+
+/* The progress bar: the current time, the bar and the total time. */
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 13vh; padding: 5vh 6vw 0; z-index: 14;
+  display: flex; align-items: center; opacity: 0; transition: opacity .3s; pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); }
+#bar.on { opacity: 1; }
+#bar-now, #bar-total { flex: none; min-width: 7vw; font-size: 2.6vh; font-weight: 500; color: #fff;
+  text-shadow: 0 .2vh .8vh #000; }
+#bar-total { text-align: right; color: #ddd; }
+#bar-track { flex: 1; height: .9vh; margin: 0 1.2vw; border-radius: .5vh; background: rgba(255, 255, 255, .28); }
+#bar-fill { position: relative; height: 100%; width: 0; border-radius: .5vh;
+  background: linear-gradient(90deg, hsl(239, 84%, 67%), hsl(292, 84%, 61%)); }
+#bar-knob { position: absolute; right: -1.1vh; top: -.65vh; width: 2.2vh; height: 2.2vh; border-radius: 50%;
+  background: #fff; box-shadow: 0 .2vh 1vh rgba(0, 0, 0, .7); }
 
 #menu { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 13; display: none;
   background: linear-gradient(rgba(15, 15, 15, .5), rgba(15, 15, 15, .94)); }
@@ -75,11 +89,11 @@ html, body {
 #menu-brand img { height: 6.4vh; width: 6.4vh; margin-right: 1vw; }
 #menu-brand .b1 { font-size: 3.2vh; font-weight: 700; text-shadow: 0 .2vh 1vh #000; }
 #menu-brand .b2 { font-size: 3.2vh; font-weight: 500; margin-left: .5vw; color: hsl(258, 90%, 78%); text-shadow: 0 .2vh 1vh #000; }
-#menu-channel { position: absolute; left: 6vw; right: 6vw; bottom: 44vh; font-size: 2.6vh; color: #ddd; font-weight: 500;
+#menu-channel { position: absolute; left: 6vw; right: 6vw; bottom: 50vh; font-size: 2.6vh; color: #ddd; font-weight: 500;
   text-shadow: 0 .2vh 1vh #000; }
-#menu-title { position: absolute; left: 6vw; right: 6vw; bottom: 30vh; height: 12vh; font-size: 4.4vh; font-weight: 700;
+#menu-title { position: absolute; left: 6vw; right: 6vw; bottom: 36vh; height: 12vh; font-size: 4.4vh; font-weight: 700;
   line-height: 1.25; overflow: hidden; display: flex; align-items: flex-end; text-shadow: 0 .3vh 1.4vh #000; }
-#menu-buttons { position: absolute; left: 6vw; bottom: 13vh; white-space: nowrap; }
+#menu-buttons { position: absolute; left: 6vw; bottom: 19vh; white-space: nowrap; }
 .btn { display: inline-block; margin-right: 1.4vw; padding: 2.2vh 2.4vw; border-radius: 5vh;
   font-size: 2.8vh; font-weight: 500; background: #272727; color: #f1f1f1;
   transition: transform .14s, background .14s; cursor: pointer; }
