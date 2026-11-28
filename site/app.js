@@ -36,6 +36,9 @@
   var LOGIN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=pt-BR&continue=' +
     encodeURIComponent('https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=pt&next=' +
       encodeURIComponent('/embed/aqz-KE-bpKQ'));
+  // The Google page that removes the login from this app.
+  var LOGOUT_URL = 'https://accounts.google.com/Logout?hl=pt-BR&continue=' +
+    encodeURIComponent('https://www.youtube.com/embed/aqz-KE-bpKQ');
   var upPresses = 0;
   var parentIndex = 0;
 
@@ -440,13 +443,14 @@
 
   function setParent(open) {
     parentEl.className = open ? 'on' : '';
-    parentIndex = 1; // the focus starts on "Fechar"
+    parentIndex = parentButtons.length - 1; // the focus starts on "Fechar"
     upPresses = 0;
     if (open) { paintParent(); }
   }
 
   function runParent(action) {
     if (action === 'login') { window.location.href = LOGIN_URL; return; }
+    if (action === 'logout') { window.location.href = LOGOUT_URL; return; }
     setParent(false);
   }
 

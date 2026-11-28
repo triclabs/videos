@@ -50,9 +50,11 @@ As legendas ficam desligadas até alguém ligar pelo botão. A TV guarda essa es
 O app não remove os anúncios do YouTube. Uma conta YouTube Premium não vê anúncios, se o player reconhecer o login.
 
 O app tem uma tela para os pais com um botão de login. Para abrir a tela, aperte a seta para cima 7 vezes, com o foco na primeira fileira.
-O botão **Entrar no YouTube** abre a página de login do Google dentro do app. Depois do login, feche o app e abra de novo.
+O botão **Entrar no YouTube** abre a página de login do Google dentro do app. O botão **Sair da conta** remove o login.
+Depois da entrada ou da saída, feche o app e abra de novo.
 
-O Google pode recusar o login em um navegador embutido, como o do app da TV. Neste caso, os anúncios continuam.
+O teste em uma TV Samsung de 2019 mostrou que o Google aceita o login dentro do app.
+Depois do login, o histórico do YouTube da conta inclui os vídeos que o app toca.
 
 ## Rodar no computador
 
