@@ -13,6 +13,7 @@
   var cols = [];          // the focused column of each row
   var row = 0;
   var zone = 'grid';      // 'grid' or 'side': the part of the home screen with the focus
+  var accountFocus = false; // in the side menu, the focus is on the "Conta YouTube" item
   var player = null;
   var apiReady = false;
   var pending = null;     // the video to open when the YouTube API is ready
@@ -199,12 +200,21 @@
     rowsEl.style.transform = 'translateY(' + (-(rowEls[row].offsetTop - rowEls[0].offsetTop)) + 'px)';
     var items = sideEl.children;
     for (var i = 0; i < items.length; i++) {
-      items[i].className = 'side-item' + (i === row ? (zone === 'side' ? ' focus' : ' current') : '');
+      items[i].className = 'side-item' + (i === row ? (zone === 'side' && !accountFocus ? ' focus' : ' current') : '');
     }
+    document.getElementById('side-account').className = 'side-item' + (zone === 'side' && accountFocus ? ' focus' : '');
   }
 
   function move(dRow, dCol) {
     if (!rows.length) { return; }
+    // The "Conta YouTube" item is below the last channel of the side menu.
+    if (zone === 'side' && accountFocus) {
+      if (dRow < 0) { accountFocus = false; }
+      if (dCol > 0) { accountFocus = false; zone = 'grid'; }
+      update();
+      return;
+    }
+    if (zone === 'side' && dRow > 0 && row === rows.length - 1) { accountFocus = true; update(); return; }
     if (dRow) { row = Math.max(0, Math.min(rows.length - 1, row + dRow)); }
     if (dCol && zone === 'side') {
       if (dCol > 0) { zone = 'grid'; }
@@ -463,6 +473,8 @@
     else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) { setParent(false); }
   }
 
+  document.getElementById('side-account').onclick = function () { setParent(true); };
+
   for (var pb = 0; pb < parentButtons.length; pb++) {
     parentButtons[pb].onclick = (function (i) {
       return function () { runParent(parentButtons[i].getAttribute('data-action')); };
@@ -506,7 +518,11 @@
     else if (k === KEY.RIGHT) { move(0, 1); }
     else if (k === KEY.UP) { move(-1, 0); }
     else if (k === KEY.DOWN) { move(1, 0); }
-    else if (k === KEY.ENTER) { if (zone === 'side') { zone = 'grid'; update(); } else { openVideo(); } }
+    else if (k === KEY.ENTER) {
+      if (zone === 'side' && accountFocus) { setParent(true); }
+      else if (zone === 'side') { zone = 'grid'; update(); }
+      else { openVideo(); }
+    }
     else if (k === KEY.BACK) { /* On the home screen, Back does nothing. The app stays open. */ }
     else { return; }
     e.preventDefault();
