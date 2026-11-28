@@ -53,10 +53,10 @@ O app não remove os anúncios do YouTube. Uma conta YouTube Premium não vê an
 
 A tela inicial tem o botão **Conta YouTube** no canto superior direito. A seta para cima, na primeira fileira, leva o foco ao botão.
 O botão abre uma tela com os botões de login e de saída.
+O botão mostra **Entrar no YouTube** sem login e **Conta conectada** com login. A verificação detecta o login do Google, e não o plano Premium.
 O botão **Entrar no YouTube** abre a página de login do Google dentro do app. O botão **Sair da conta** remove o login.
 Depois da entrada ou da saída, feche o app e abra de novo.
 
-O teste em uma TV Samsung de 2019 mostrou que o Google aceita o login dentro do app.
 Depois do login, o histórico do YouTube da conta inclui os vídeos que o app toca.
 
 ## Rodar no computador

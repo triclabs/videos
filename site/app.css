@@ -31,6 +31,8 @@ html, body {
 #account .ico { display: inline-block; width: 3.2vh; height: 3.2vh; line-height: 3.2vh; margin-right: .7vw;
   border-radius: 50%; background: #f03; color: #fff; font-size: 1.5vh; text-align: center; vertical-align: middle; }
 #account.focus { background: #f1f1f1; color: #0f0f0f; transform: scale(1.08); }
+/* The TV has a Google login. */
+#account.in .ico { background: #1faa59; font-size: 1.8vh; }
 .side-item.current { background: #272727; color: #f1f1f1; }
 .side-item.focus { background: #f1f1f1; color: #0f0f0f; transform: scale(1.04); }
 
@@ -123,6 +125,9 @@ html, body {
 #parent-box { position: absolute; top: 24vh; left: 22vw; right: 22vw; padding: 5vh 3.5vw 5.5vh;
   border-radius: 2.4vh; background: #1c1c1c; }
 #parent-title { font-size: 4vh; font-weight: 700; margin-bottom: 2.4vh; }
+#parent-status { display: inline-block; margin-bottom: 2.4vh; padding: .9vh 1.3vw; border-radius: 5vh;
+  font-size: 2.2vh; font-weight: 500; background: #333; color: #ddd; }
+#parent-status.in { background: #17502f; color: #b9f3cf; }
 #parent-text { font-size: 2.6vh; line-height: 1.5; color: #ccc; margin-bottom: 4.5vh; }
 #parent-buttons { white-space: nowrap; }
 

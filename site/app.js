@@ -199,7 +199,7 @@
     for (var i = 0; i < items.length; i++) {
       items[i].className = 'side-item' + (i === row ? (zone === 'side' ? ' focus' : ' current') : '');
     }
-    document.getElementById('account').className = zone === 'top' ? 'focus' : '';
+    paintAccount();
   }
 
   function move(dRow, dCol) {
@@ -437,6 +437,32 @@
     if (pending && isOpen()) { createPlayer(pending.id); pending = null; }
   };
 
+  // ---- Account state ----
+  // The app cannot read the cookies of Google. This check asks Google for a small picture
+  // through the login address. Google sends the picture only when the TV has a login.
+  var ACCOUNT_CHECK_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue=' +
+    encodeURIComponent('https://www.youtube.com/favicon.ico');
+  var accountIn = null; // true, false, or null when the check did not finish
+
+  function paintAccount() {
+    var el = document.getElementById('account');
+    var cls = (accountIn ? 'in' : '') + (zone === 'top' ? ' focus' : '');
+    el.className = cls.replace(/^ /, '');
+    document.getElementById('account-ico').textContent = accountIn ? '✓' : '▶';
+    document.getElementById('account-label').textContent = accountIn ? 'Conta conectada' : 'Entrar no YouTube';
+    var status = document.getElementById('parent-status');
+    status.className = accountIn ? 'in' : '';
+    status.textContent = accountIn === null ? 'Verificando a conta…'
+      : (accountIn ? '✓ Esta TV está conectada a uma conta Google' : 'Esta TV não está conectada a uma conta');
+  }
+
+  function checkAccount() {
+    var probe = new Image();
+    probe.onload = function () { accountIn = true; paintAccount(); };
+    probe.onerror = function () { accountIn = false; paintAccount(); };
+    probe.src = ACCOUNT_CHECK_URL + '&t=' + new Date().getTime();
+  }
+
   // ---- Screen for parents ----
   var parentEl = document.getElementById('parent');
   var parentButtons = parentEl.querySelectorAll('.btn');
@@ -452,6 +478,7 @@
   function setParent(open) {
     parentEl.className = open ? 'on' : '';
     parentIndex = parentButtons.length - 1; // the focus starts on "Fechar"
+    if (open) { paintAccount(); checkAccount(); }
     if (open) { paintParent(); }
   }
 
@@ -558,6 +585,7 @@
     xhr.send();
   }
   load(false);
+  checkAccount();
   window.addEventListener('resize', update);
 
   // ---- Self update ----
@@ -570,6 +598,7 @@
 
   function refresh() {
     if (isOpen() || parentOpen()) { return; }
+    checkAccount();
     var stale = new Date().getTime() - listTime > REFRESH_MS;
     if (!ownVersion) { if (stale) { load(true); } return; }
     var xhr = new XMLHttpRequest();
