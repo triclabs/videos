@@ -47,6 +47,18 @@ Os controles têm duas partes. A barra mostra o tempo atual e o tempo total, e a
 Abaixo da barra ficam quatro botões: Continuar, Do começo, Legenda e Tela inicial. A seta para baixo leva o foco aos botões.
 As legendas ficam desligadas até alguém ligar pelo botão. A TV guarda essa escolha.
 
+## Celular e computador
+
+O site também funciona em um celular, em https://triclabs.github.io/videos/. Em uma tela estreita, o layout muda:
+os canais ficam em uma faixa no alto, e as listas rolam com o dedo.
+
+- Um toque em um vídeo abre o vídeo.
+- Um toque no vídeo mostra os controles.
+- Um toque na barra de progresso move o vídeo para aquele ponto.
+- Um toque na parte vazia dos controles continua o vídeo.
+
+Em um celular, o navegador pode recusar um vídeo que começa com som. Neste caso, o vídeo começa sem som, e um botão ativa o som.
+
 ## Anúncios e YouTube Premium
 
 O app não remove os anúncios do YouTube. Uma conta YouTube Premium não vê anúncios, se o player reconhecer o login.

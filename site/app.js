@@ -31,6 +31,13 @@
   var captionsOn = false; // the subtitles are off until the user turns them on in the pause menu
   try { captionsOn = window.localStorage.getItem('captions') === 'on'; } catch (err) {}
   var timers = {};
+  // Touch mode: the layout for a phone. The CSS has the rules under "body.touch".
+  var touch = false;
+  var touchSeen = false;   // the user touched the screen
+  var modeSet = false;
+  var thumbObserver = null;
+  var tipEl = document.getElementById('tip');
+  var tipTv = tipEl.innerHTML;
   var listTime = 0;       // when the video list loaded
   // The Google login page for YouTube. After the login, Google goes to a page with only one video.
   var LOGIN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=pt-BR&continue=' +
@@ -116,7 +123,9 @@
       itemLabel.textContent = rows[r].name;
       item.appendChild(itemAvatar);
       item.appendChild(itemLabel);
-      item.onclick = (function (rr) { return function () { row = rr; zone = 'grid'; update(); }; })(r);
+      item.onclick = (function (rr) {
+        return function () { row = rr; zone = 'grid'; update(); if (touch) { scrollToRow(rr); } };
+      })(r);
       sideEl.appendChild(item);
       var rowEl = document.createElement('div');
       rowEl.className = 'row';
@@ -137,6 +146,7 @@
         var thumb = document.createElement('div');
         thumb.className = 'thumb';
         thumb.setAttribute('data-id', video.id);
+        if (thumbObserver) { thumbObserver.observe(thumb); }
         var title = document.createElement('div');
         title.className = 'name';
         title.textContent = video.title || '';
@@ -159,6 +169,33 @@
     row = 0;
     zone = 'grid';
     update();
+  }
+
+  function scrollToRow(r) {
+    var rowEls = rowsEl.children;
+    if (rowEls[r]) { document.getElementById('viewport').scrollTop = rowEls[r].offsetTop - rowEls[0].offsetTop; }
+  }
+
+  // Selects the TV layout or the touch layout. Returns true when the layout changed.
+  function setMode() {
+    var now = touchSeen || window.innerWidth <= 1000 || window.innerHeight > window.innerWidth;
+    if (modeSet && now === touch) { return false; }
+    touch = now;
+    modeSet = true;
+    document.body.className = touch ? 'touch' : '';
+    tipEl.innerHTML = touch ? 'Toque no vídeo para ver os controles' : tipTv;
+    if (thumbObserver) { thumbObserver.disconnect(); thumbObserver = null; }
+    if (touch && window.IntersectionObserver) {
+      thumbObserver = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            thumbObserver.unobserve(entries[i].target);
+            loadThumb(entries[i].target);
+          }
+        }
+      }, { rootMargin: '300px' });
+    }
+    return true;
   }
 
   function loadThumb(thumb) {
@@ -187,14 +224,18 @@
         cards[c].className = (zone === 'grid' && r === row && c === cols[r]) ? 'card focus' : 'card';
       }
       // Load the pictures only for the cards near the focus. A playlist can have 100 videos.
-      for (var n = Math.max(0, cols[r] - 2); n < cards.length && n <= cols[r] + 7; n++) { loadThumb(cards[n].firstChild); }
+      // In touch mode, an observer loads each picture when the card comes near the screen.
+      for (var n = Math.max(0, cols[r] - 2); !thumbObserver && n < cards.length && n <= cols[r] + 7; n++) {
+        loadThumb(cards[n].firstChild);
+      }
       // Keep the focused card on the screen. The card before it stays partly visible.
       var focused = cards[cols[r]];
       var shift = 0;
       if (cols[r] > 0 && focused) { shift = focused.offsetLeft - cards[0].offsetLeft - focused.offsetWidth * 0.18; }
-      track.style.transform = 'translateX(' + (-shift) + 'px)';
+      // In touch mode, the browser scrolls the lists. The TV mode moves them with the focus.
+      track.style.transform = touch ? '' : 'translateX(' + (-shift) + 'px)';
     }
-    rowsEl.style.transform = 'translateY(' + (-(rowEls[row].offsetTop - rowEls[0].offsetTop)) + 'px)';
+    rowsEl.style.transform = touch ? '' : 'translateY(' + (-(rowEls[row].offsetTop - rowEls[0].offsetTop)) + 'px)';
     var items = sideEl.children;
     for (var i = 0; i < items.length; i++) {
       items[i].className = 'side-item' + (i === row ? (zone === 'side' ? ' focus' : ' current') : '');
@@ -248,6 +289,16 @@
           keepFocus();
           flash('tip', null, 6000);
           showBar(6000);
+          // A phone can refuse a video that starts with sound. Then start it without sound and show a button.
+          clearTimeout(timers.sound);
+          timers.sound = setTimeout(function () {
+            var state = call('getPlayerState');
+            if (touch && isOpen() && !menuOpen && state !== 1 && state !== 3) {
+              call('mute');
+              call('playVideo');
+              document.getElementById('unmute').className = 'on';
+            }
+          }, 2500);
         },
         onApiChange: applyCaptions,
         onStateChange: function (e) {
@@ -304,6 +355,8 @@
   function closeVideo() {
     debug('fecha');
     clearInterval(guardTimer);
+    clearTimeout(timers.sound);
+    document.getElementById('unmute').className = '';
     hideBar();
     seekTarget = null;
     var old = player;
@@ -430,6 +483,31 @@
     })(b);
   }
   document.getElementById('shield').onclick = function () { if (!menuOpen) { pauseWithMenu(); } };
+
+  // ---- Touch and mouse ----
+  // A touch on the empty part of the controls continues the video.
+  menu.onclick = function (e) { if (e.target === menu) { runAction('resume'); } };
+
+  document.getElementById('unmute').onclick = function (e) {
+    call('unMute');
+    call('setVolume', 100);
+    this.className = '';
+    e.stopPropagation();
+  };
+
+  // A touch on the progress bar moves the video to that point.
+  document.getElementById('bar-track').onclick = function (e) {
+    var box = this.getBoundingClientRect();
+    var total = call('getDuration') || 0;
+    if (!total || !box.width) { return; }
+    var target = Math.max(0, Math.min(total - 1, (e.clientX - box.left) / box.width * total));
+    seekTarget = target;
+    seekTime = new Date().getTime();
+    call('seekTo', target, true);
+    showBar(menuOpen ? 0 : 3500);
+    paintMenu();
+    e.stopPropagation();
+  };
 
   window.onYouTubeIframeAPIReady = function () {
     apiReady = true;
@@ -584,9 +662,17 @@
     xhr.onerror = function () { showMessage('A lista de vídeos não carregou.'); };
     xhr.send();
   }
+  setMode();
   load(false);
   checkAccount();
-  window.addEventListener('resize', update);
+  window.addEventListener('resize', function () {
+    if (setMode() && rows.length) { render(); } else { update(); }
+  });
+  document.addEventListener('touchstart', function () {
+    if (touchSeen) { return; }
+    touchSeen = true;
+    if (setMode() && rows.length) { render(); }
+  });
 
   // ---- Self update ----
   // A TV can keep the app open for days. The app looks for a new release and a new list by itself.

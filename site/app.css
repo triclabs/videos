@@ -87,7 +87,7 @@ html, body {
 #bar-now, #bar-total { flex: none; min-width: 7vw; font-size: 2.6vh; font-weight: 500; color: #fff;
   text-shadow: 0 .2vh .8vh #000; }
 #bar-total { text-align: right; color: #ddd; }
-#bar-track { flex: 1; height: .8vh; margin: 0 1.2vw; border-radius: .7vh; background: rgba(255, 255, 255, .3);
+#bar-track { flex: 1 1 0%; pointer-events: auto; cursor: pointer; height: .8vh; margin: 0 1.2vw; border-radius: .7vh; background: rgba(255, 255, 255, .3);
   transition: height .14s; }
 #bar-fill { position: relative; height: 100%; width: 0; border-radius: .7vh; background: #f03; }
 #bar-knob { position: absolute; right: -1.1vh; top: 50%; width: 2.2vh; height: 2.2vh; margin-top: -1.1vh;
@@ -138,3 +138,68 @@ html, body {
 #debug { position: absolute; left: 1vw; bottom: 1vh; z-index: 30; font-size: 1.6vh; color: #8f9; display: none;
   white-space: pre-wrap; max-width: 98vw; }
 #debug.on { display: block; }
+
+/* ---- Phone and touch layout ----
+   The script adds the "touch" class on a narrow or tall screen, and after the first touch.
+   This layout uses pixels and the scroll of the browser. The TV layout does not change. */
+body.touch #side { position: absolute; top: 0; left: 0; right: 0; bottom: auto; width: auto; height: 112px;
+  padding: 10px 0 0; }
+body.touch #brand { padding: 0 14px 8px; }
+body.touch #logo { width: 32px; height: 32px; margin-right: 10px; }
+body.touch #brand .b1 { font-size: 17px; }
+body.touch #brand .b2 { font-size: 13px; }
+body.touch #side-label { display: none; }
+body.touch #side-list { display: flex; overflow-x: auto; padding: 4px 14px 10px; -webkit-overflow-scrolling: touch; }
+body.touch #side-list::-webkit-scrollbar, body.touch .track::-webkit-scrollbar { display: none; }
+body.touch .side-item { flex: none; height: 40px; padding: 0 14px 0 6px; margin: 0 8px 0 0; border-radius: 20px;
+  background: #1f1f1f; color: #ddd; transform: none; }
+body.touch .side-item .avatar { width: 28px; height: 28px; line-height: 28px; font-size: 13px; margin-right: 8px; }
+body.touch .side-item .label { font-size: 14px; }
+body.touch .side-item.current, body.touch .side-item.focus { background: #f1f1f1; color: #0f0f0f; transform: none; }
+
+body.touch #account { top: 10px; right: 12px; padding: 6px 12px 6px 7px; font-size: 13px; transform: none; }
+body.touch #account .ico { width: 22px; height: 22px; line-height: 22px; font-size: 10px; margin-right: 7px; }
+body.touch #account.focus { background: #272727; color: #f1f1f1; }
+
+body.touch #viewport { top: 112px; left: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+body.touch #rows { padding: 4px 0 48px; transition: none; }
+body.touch #fade { display: none; }
+body.touch .row { padding-bottom: 14px; }
+body.touch .row-head { padding: 0 14px; margin: 0; }
+body.touch .row-name { font-size: 19px; }
+body.touch .track { overflow-x: auto; padding: 10px 14px 6px; transition: none; -webkit-overflow-scrolling: touch; }
+body.touch .card { width: 68vw; max-width: 300px; margin-right: 12px; opacity: 1; transform: none; }
+body.touch .card .thumb { border-radius: 12px; box-shadow: none; }
+body.touch .card .name { margin-top: 8px; font-size: 14.5px; max-height: 38px; }
+body.touch .card .meta { margin-top: 3px; font-size: 12.5px; }
+
+body.touch #tip { bottom: 84px; font-size: 14px; padding: 0 14px; }
+body.touch #seek { font-size: 34px; }
+body.touch #bar { height: 60px; padding: 0 14px; }
+body.touch #stage.controls #bar { bottom: 112px; height: 44px; }
+body.touch #bar-now, body.touch #bar-total { min-width: 42px; font-size: 13px; }
+/* The transparent borders make the bar easier to touch. */
+body.touch #bar-track { box-sizing: content-box; height: 5px; margin: 0 10px; pointer-events: auto; cursor: pointer;
+  border-top: 16px solid transparent; border-bottom: 16px solid transparent; background-clip: padding-box; }
+body.touch #bar-knob, body.touch #bar.focus #bar-knob { width: 16px; height: 16px; margin-top: -8px; right: -8px; box-shadow: none; }
+body.touch #bar.focus #bar-track { height: 5px; }
+
+body.touch #menu-brand, body.touch #menu-hint { display: none; }
+body.touch #menu-title { top: 14px; left: 14px; right: 14px; font-size: 17px; max-height: 44px; }
+body.touch #menu-channel { top: 62px; left: 14px; right: 14px; font-size: 13px; }
+body.touch #menu-buttons { left: 14px; right: 14px; bottom: 12px; white-space: normal; }
+body.touch .btn { margin: 0 8px 8px 0; padding: 10px 14px; font-size: 14px; }
+body.touch .btn .ico { margin-right: 6px; }
+body.touch .btn.focus { background: rgba(40, 40, 40, .85); color: #f1f1f1; transform: none; }
+
+#unmute { position: absolute; top: 16px; left: 50%; z-index: 15; display: none; padding: 10px 16px; border-radius: 22px;
+  transform: translateX(-50%); background: #f1f1f1; color: #0f0f0f; font-size: 15px; font-weight: 500;
+  white-space: nowrap; cursor: pointer; }
+#unmute.on { display: block; }
+
+body.touch #parent-box { top: 10vh; left: 16px; right: 16px; padding: 22px 18px 16px; border-radius: 16px; }
+body.touch #parent-title { font-size: 22px; margin-bottom: 12px; }
+body.touch #parent-status { font-size: 13px; padding: 6px 12px; margin-bottom: 12px; }
+body.touch #parent-text { font-size: 15px; margin-bottom: 18px; }
+body.touch #parent-buttons { white-space: normal; }
+body.touch #msg { font-size: 15px; bottom: 24px; padding: 0 14px; }
